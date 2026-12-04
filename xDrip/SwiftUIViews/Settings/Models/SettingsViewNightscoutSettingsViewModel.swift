@@ -37,6 +37,9 @@ fileprivate enum Setting:Int, CaseIterable {
     /// open uiviewcontroller to edit schedule
     case schedule = 10
     
+    /// upload the BG reading history to Nightscout again, to fill gaps left by backfilled readings
+    case uploadBgHistory = 11
+    
 }
 
 enum NightscoutSettingsRowGroup {
@@ -173,6 +176,15 @@ class SettingsViewNightscoutSettingsViewModel {
                     isVisible: nightscoutEnabled,
                     detail: nightscoutLastConnectionText,
                     detailIndicator: nightscoutLastConnectionIndicator
+                ),
+                // Only shown when this app uploads BG readings to Nightscout.
+                actionRow(
+                    id: "nightscout.uploadBgHistory",
+                    index: Setting.uploadBgHistory.rawValue,
+                    sectionID: sectionID,
+                    symbolName: "arrow.clockwise.icloud",
+                    isVisible: nightscoutEnabled && UserDefaults.standard.dataFlowPolicy.exportsGlucoseToNightscout,
+                    isAvailable: UserDefaults.standard.nightscoutUrl != nil
                 )
             ]
         case .uploadSchedule:
@@ -615,6 +627,23 @@ extension SettingsViewNightscoutSettingsViewModel: SettingsViewModelProtocol {
             
         case .uploadSensorStartTime:
             return SettingsSelectedRowAction.nothing
+            
+        case .uploadBgHistory:
+            let periodsInHours = ConstantsNightscout.bgHistoryUploadPeriodsInHours
+            let data = periodsInHours.map { Texts_SettingsView.uploadBgHistoryPeriod(hours: $0) }
+            
+            return SettingsSelectedRowAction.selectFromList(title: Texts_SettingsView.uploadBgHistory, data: data, selectedRow: nil, actionTitle: nil, cancelTitle: nil, actionHandler: { [weak self] (index: Int) in
+                guard let self, periodsInHours.indices.contains(index) else { return }
+                
+                let fromDate = Date(timeIntervalSinceNow: -TimeInterval(hours: Double(periodsInHours[index])))
+                
+                trace("uploadBgHistory requested by user from %{public}@", log: self.log, category: ConstantsLog.categoryNightscoutSettingsViewModel, type: .info, fromDate.ISO8601Format())
+                
+                // NightscoutSyncManager observes this value, uploads the readings and resets it to nil
+                UserDefaults.standard.nightscoutBgHistoryUploadRequestedFromDate = fromDate
+                
+                self.callMessageHandlerInMainThread(title: Texts_SettingsView.uploadBgHistory, message: Texts_SettingsView.uploadBgHistoryStarted)
+            }, cancelHandler: nil, didSelectRowHandler: nil)
         }
     }
     
@@ -635,10 +664,10 @@ extension SettingsViewNightscoutSettingsViewModel: SettingsViewModelProtocol {
             
             // if schedule not enabled then show all rows except the last which is to edit the schedule
             if !UserDefaults.standard.nightscoutUseSchedule {
-                return Setting.allCases.count - 1
+                return Setting.schedule.rawValue
             }
             
-            return Setting.allCases.count
+            return Setting.schedule.rawValue + 1
             
         } else {
             return 1
@@ -679,6 +708,8 @@ extension SettingsViewNightscoutSettingsViewModel: SettingsViewModelProtocol {
             return Texts_SettingsView.testUrlAndAPIKey
         case .openNightscout:
             return Texts_SettingsView.openNightscout
+        case .uploadBgHistory:
+            return Texts_SettingsView.uploadBgHistory
         }
     }
     

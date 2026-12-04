@@ -796,6 +796,24 @@ class Texts_SettingsView {
         return NSLocalizedString("openNightscout", tableName: filename, bundle: Bundle.main, value: "Open Nightscout", comment: "nightscout settings, when clicking the cell, open the nightscout url")
     }()
 
+    static let uploadBgHistory: String = {
+        return NSLocalizedString("uploadBgHistory", tableName: filename, bundle: Bundle.main, value: "Upload History Again", comment: "nightscout settings, when clicking the cell, the user can choose a period for which all readings are uploaded to Nightscout again")
+    }()
+
+    static let uploadBgHistoryStarted: String = {
+        return NSLocalizedString("uploadBgHistoryStarted", tableName: filename, bundle: Bundle.main, value: "The readings stored in xDrip4iOS for this period are being uploaded to Nightscout. Missing readings are added and existing readings are overwritten with the values shown in xDrip4iOS.", comment: "nightscout settings, message shown after the user started an upload of the reading history")
+    }()
+
+    /// text for one period in the list to upload the reading history to Nightscout, e.g. "Last 6 hours"
+    static func uploadBgHistoryPeriod(hours: Int) -> String {
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .full
+        formatter.allowedUnits = hours % 24 == 0 ? [.day] : [.hour]
+        let period = formatter.string(from: TimeInterval(hours: Double(hours))) ?? "\(hours)h"
+        let format = NSLocalizedString("uploadBgHistoryPeriod", tableName: filename, bundle: Bundle.main, value: "Last %@", comment: "nightscout settings, one period in the list to upload the reading history, %@ is the period, e.g. 6 hours")
+        return String(format: format, period)
+    }
+
     // MARK: - Section Speak
 
     static let labelSpeakIntroduction = NSLocalizedString("speak.introduction", tableName: filename, bundle: .main, value: "Speak Introduction", comment: "Include the opening words before the glucose value.")

@@ -6,6 +6,10 @@ enum ConstantsNightscout {
     
     /// maximum number of days to upload
     static let maxBgReadingsDaysToUpload = TimeInterval(days: 7)
+
+    /// periods, in hours, the user can choose from to upload the BG reading history to Nightscout again
+    /// - the longest period is kept equal to maxBgReadingsDaysToUpload
+    static let bgHistoryUploadPeriodsInHours = [6, 24, 72, 168]
     
     /// there's al imit of 102400 bytes to upload to Nightscout, this corresponds on average to 400 readings. Setting a lower maximum value to avoid to bypass this limit.
     static let maxReadingsToUpload = 300

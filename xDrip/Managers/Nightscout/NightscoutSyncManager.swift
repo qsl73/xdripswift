@@ -240,6 +240,7 @@ public class NightscoutSyncManager: NSObject, ObservableObject {
         UserDefaults.standard.addObserver(self, forKeyPath: UserDefaults.Key.nightscoutSchedule.rawValue, options: .new, context: nil)
         UserDefaults.standard.addObserver(self, forKeyPath: UserDefaults.Key.nightscoutToken.rawValue, options: .new, context: nil)
         UserDefaults.standard.addObserver(self, forKeyPath: UserDefaults.Key.nightscoutSyncRequired.rawValue, options: .new, context: nil)
+        UserDefaults.standard.addObserver(self, forKeyPath: UserDefaults.Key.nightscoutBgHistoryUploadRequestedFromDate.rawValue, options: .new, context: nil)
         UserDefaults.standard.addObserver(self, forKeyPath: UserDefaults.Key.followerUploadDataToNightscout.rawValue, options: .new, context: nil)
         UserDefaults.standard.addObserver(self, forKeyPath: UserDefaults.Key.nightscoutFollowType.rawValue, options: .new, context: nil)
         UserDefaults.standard.addObserver(self, forKeyPath: UserDefaults.Key.therapyDataSourceType.rawValue, options: .new, context: nil)
@@ -255,6 +256,7 @@ public class NightscoutSyncManager: NSObject, ObservableObject {
         UserDefaults.standard.removeObserver(self, forKeyPath: UserDefaults.Key.nightscoutSchedule.rawValue)
         UserDefaults.standard.removeObserver(self, forKeyPath: UserDefaults.Key.nightscoutToken.rawValue)
         UserDefaults.standard.removeObserver(self, forKeyPath: UserDefaults.Key.nightscoutSyncRequired.rawValue)
+        UserDefaults.standard.removeObserver(self, forKeyPath: UserDefaults.Key.nightscoutBgHistoryUploadRequestedFromDate.rawValue)
         UserDefaults.standard.removeObserver(self, forKeyPath: UserDefaults.Key.followerUploadDataToNightscout.rawValue)
         UserDefaults.standard.removeObserver(self, forKeyPath: UserDefaults.Key.nightscoutFollowType.rawValue)
         UserDefaults.standard.removeObserver(self, forKeyPath: UserDefaults.Key.therapyDataSourceType.rawValue)
@@ -614,6 +616,16 @@ public class NightscoutSyncManager: NSObject, ObservableObject {
                         DispatchQueue.main.async { [weak self] in
                             self?.scheduleNightscoutSyncRelaunch()
                         }
+                    }
+                    
+                case UserDefaults.Key.nightscoutBgHistoryUploadRequestedFromDate:
+                    
+                    // only start an upload when a start date was set, resetting the value to nil also triggers this observer
+                    guard let fromDate = UserDefaults.standard.nightscoutBgHistoryUploadRequestedFromDate else { return }
+                    
+                    DispatchQueue.main.async { [weak self] in
+                        UserDefaults.standard.nightscoutBgHistoryUploadRequestedFromDate = nil
+                        self?.uploadBgReadingHistoryToNightscout(fromDate: fromDate)
                     }
                     
                 case UserDefaults.Key.nightscoutFollowType, UserDefaults.Key.therapyDataSourceType:
@@ -1556,6 +1568,60 @@ public class NightscoutSyncManager: NSObject, ObservableObject {
     /// upload latest readings to nightscout
     /// - parameters:
     ///     - lastConnectionStatusChangeTimeStamp : if there's not been a disconnect in the last 5 minutes, then the latest reading will be uploaded only if the time difference with the latest but one reading is at least 5 minutes.
+    /// Uploads all readings stored in the app since fromDate to Nightscout again.
+    ///
+    /// The direct upload only sends readings that are more recent than the latest uploaded reading.
+    /// Readings that are backfilled after a more recent reading was uploaded (for example Dexcom G7 or Libre 3 backfill,
+    /// or readings collected by the Watch) are therefore stored in the app but missing in Nightscout.
+    /// This function sends them through the historical replacement queue. As the "_id" is removed, Nightscout upserts on
+    /// sysTime + type: missing entries are created and existing entries are overwritten with the value stored in the app.
+    private func uploadBgReadingHistoryToNightscout(fromDate: Date) {
+        guard UserDefaults.standard.nightscoutEnabled,
+              UserDefaults.standard.nightscoutUrl != nil,
+              shouldAllowNightscoutBgWrites()
+        else {
+            trace("in uploadBgReadingHistoryToNightscout, Nightscout BG upload is not enabled, no history upload", log: oslog, category: ConstantsLog.categoryNightscoutSyncManager, type: .info)
+            return
+        }
+        
+        // use the same reading frequency as the direct upload
+        let minimiumTimeBetweenTwoReadingsInMinutes = UserDefaults.standard.storeFrequentReadingsInNightscout ? ConstantsNightscout.minimiumTimeBetweenTwoReadingsInMinutesFrequentUploads : ConstantsNightscout.minimiumTimeBetweenTwoReadingsInMinutes
+        
+        // readings are ordered newest first
+        // skip readings imported from Nightscout and readings that the Watch uploads itself, as in the direct upload
+        let uploadCandidates = bgReadingsAccessor
+            .getLatestBgReadings(limit: nil, fromDate: fromDate, forSensor: nil, ignoreRawData: true, ignoreCalculatedValue: false)
+            .filter {
+                $0.calculatedValue > 0
+                && !NightscoutImportService.isImportedBgReadingID($0.id)
+                && DirectWatchUploadRouting.shouldUploadFromPhone(service: .nightscout,
+                    watchNightscoutOwned: $0.watchNightscoutOwned,
+                    watchDexcomShareOwned: $0.watchDexcomShareOwned)
+            }
+        
+        let bgReadingsToUpload = uploadCandidates
+            .filter(minimumTimeBetweenTwoReadingsInMinutes: minimiumTimeBetweenTwoReadingsInMinutes, lastConnectionStatusChangeTimeStamp: nil, timeStampLastProcessedBgReading: nil)
+            .reversed()
+        
+        // build plain payload snapshots, managed objects must not be used in the queued async work
+        let dateFormatter = Date.ISODateFormatter()
+        let payloads = bgReadingsToUpload.map { reading -> BgReadingReplacementPayload in
+            let trend = bgReadingsAccessor.historicalUploadTrend(for: reading)
+            var dictionaryRepresentation = reading.dictionaryRepresentationForNightscoutUpload(
+                reuseDateFormatter: dateFormatter, direction: BgReading.slopeName(slope: trend.slope, hidden: trend.hidden)
+            )
+            // Preserve Nightscout's sysTime + type upsert behavior.
+            dictionaryRepresentation.removeValue(forKey: "_id")
+            return BgReadingReplacementPayload(timeStamp: reading.timeStamp, dictionaryRepresentationForNightscoutUpload: dictionaryRepresentation)
+        }
+        
+        trace("in uploadBgReadingHistoryToNightscout, queueing %{public}@ readings since %{public}@", log: oslog, category: ConstantsLog.categoryNightscoutSyncManager, type: .info, payloads.count.description, fromDate.ISO8601Format())
+        
+        guard !payloads.isEmpty else { return }
+        
+        enqueueBgReadingReplacements(payloads)
+    }
+    
     private func uploadBgReadingsToNightscout(lastConnectionStatusChangeTimeStamp: Date?) {
         // The queued direct upload handoff can call into this function after the
         // original public guard already ran. Check again here so turning off the

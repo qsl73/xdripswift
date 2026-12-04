@@ -350,6 +350,11 @@ extension UserDefaults {
         /// will be set to true in viewcontroller when a treatment is created, modified or deleted. The value will be observed by NightscoutSyncManager and when set to true, the manager knows a new sync is required
         case nightscoutSyncRequired = "nightscoutSyncRequired"
 
+        /// start date of a BG reading history upload requested by the user
+        ///
+        /// set in the Nightscout settings, observed by NightscoutSyncManager which uploads all readings since this date again and then resets it to nil
+        case nightscoutBgHistoryUploadRequestedFromDate = "nightscoutBgHistoryUploadRequestedFromDate"
+
         /// used to trigger view controllers that there's a change in TreatmentEntries
         ///
         /// value will be increased with 1 each time there's an update
@@ -2218,6 +2223,16 @@ extension UserDefaults {
         }
         set {
             set(newValue, forKey: Key.nightscoutSyncRequired.rawValue)
+        }
+    }
+
+    /// start date of a BG reading history upload requested by the user, nil if no upload is requested
+    @objc dynamic var nightscoutBgHistoryUploadRequestedFromDate: Date? {
+        get {
+            return object(forKey: Key.nightscoutBgHistoryUploadRequestedFromDate.rawValue) as? Date
+        }
+        set {
+            set(newValue, forKey: Key.nightscoutBgHistoryUploadRequestedFromDate.rawValue)
         }
     }
 
