@@ -76,6 +76,9 @@
 "timeScheduleViewTitle" = "On/Off Time Schedule";
 "uploadSensorStartTime" = "Upload Sensor Start Time";
 "testUrlAndAPIKey" = "Test forbindelse";
+"uploadBgHistory" = "Upload historik igen";
+"uploadBgHistoryStarted" = "Målingerne gemt i xDrip4iOS for denne periode uploades til Nightscout. Manglende målinger tilføjes, og eksisterende målinger overskrives med værdierne vist i xDrip4iOS.";
+"uploadBgHistoryPeriod" = "Seneste %@";
 "settingsviews_speakBgReadings" = "Oplæs glukose";
 "settingsviews_speakBgReadingslanguage" = "Language";
 "settingsviews_speakreadingslanguageselection" = "Select Language";

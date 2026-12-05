@@ -114,6 +114,9 @@
 "timeScheduleViewTitle" = "Fijar horario para ";
 "uploadSensorStartTime" = "Subir Hora de Inicio de Sensor";
 "testUrlAndAPIKey" = "Comprobar conexión";
+"uploadBgHistory" = "Volver a subir el historial";
+"uploadBgHistoryStarted" = "Las lecturas guardadas en xDrip4iOS para este período se están subiendo a Nightscout. Las lecturas que faltan se añaden y las existentes se sobrescriben con los valores mostrados en xDrip4iOS.";
+"uploadBgHistoryPeriod" = "Período: %@";
 "settingsviews_speakBgReadings" = "Anunciar glucosa";
 "settingsviews_speakBgReadingslanguage" = "Idioma";
 "settingsviews_speakreadingslanguageselection" = "Seleccionar Idioma";

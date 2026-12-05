@@ -73,6 +73,9 @@
 "timeScheduleViewTitle" = "Açık/Kapalı Zaman Çizelgesi için ";
 "uploadSensorStartTime" = "Sensör Başlangıç Zamanı Yüklensin mi";
 "testUrlAndAPIKey" = "Bağlantıyı test et";
+"uploadBgHistory" = "Geçmişi Yeniden Yükle";
+"uploadBgHistoryStarted" = "xDrip4iOS'ta bu dönem için kayıtlı okumalar Nightscout'a yükleniyor. Eksik okumalar eklenir ve mevcut okumalar xDrip4iOS'ta gösterilen değerlerle değiştirilir.";
+"uploadBgHistoryPeriod" = "Son %@";
 "settingsviews_speakBgReadings" = "Glikozu seslendir";
 "settingsviews_speakBgReadingslanguage" = "Dil";
 "settingsviews_speakreadingslanguageselection" = "Dil Seçin";

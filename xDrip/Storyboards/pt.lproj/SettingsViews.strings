@@ -74,6 +74,9 @@
 "timeScheduleViewTitle" = "Lig./Desl. Hora Agendamento por ";
 "uploadSensorStartTime" = "Enviar Hora de Início de Sensor";
 "testUrlAndAPIKey" = "Verificar ligação";
+"uploadBgHistory" = "Reenviar histórico";
+"uploadBgHistoryStarted" = "As leituras guardadas no xDrip4iOS para este período estão a ser enviadas para o Nightscout. As leituras em falta são adicionadas e as existentes são substituídas pelos valores mostrados no xDrip4iOS.";
+"uploadBgHistoryPeriod" = "Período: %@";
 "settingsviews_speakBgReadings" = "Falar glicose";
 "settingsviews_speakBgReadingslanguage" = "Idioma";
 "settingsviews_speakreadingslanguageselection" = "Escolher Idioma";

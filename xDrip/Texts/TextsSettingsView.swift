@@ -809,7 +809,7 @@ class Texts_SettingsView {
         let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .full
         formatter.allowedUnits = hours % 24 == 0 ? [.day] : [.hour]
-        let period = formatter.string(from: TimeInterval(hours: Double(hours))) ?? "\(hours)h"
+        let period = formatter.string(from: TimeInterval(hours * 3600)) ?? "\(hours)h"
         let format = NSLocalizedString("uploadBgHistoryPeriod", tableName: filename, bundle: Bundle.main, value: "Last %@", comment: "nightscout settings, one period in the list to upload the reading history, %@ is the period, e.g. 6 hours")
         return String(format: format, period)
     }

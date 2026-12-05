@@ -256,6 +256,9 @@
 
 /// nightscout settings, when clicking the cell, test the url and api key
 "testUrlAndAPIKey" = "Verbindung testen";
+"uploadBgHistory" = "Verlauf erneut hochladen";
+"uploadBgHistoryStarted" = "Die in xDrip4iOS gespeicherten Werte dieses Zeitraums werden zu Nightscout hochgeladen. Fehlende Werte werden ergänzt und vorhandene Werte mit den in xDrip4iOS angezeigten Werten überschrieben.";
+"uploadBgHistoryPeriod" = "Zeitraum: %@";
 
 /// speak reading settings, text in pop up where user can select the language
 "settingsviews_speakreadingslanguageselection" = "Sprache wählen";

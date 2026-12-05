@@ -67,7 +67,7 @@
 "testUrlAndAPIKey" = "Tester la connexion";
 "uploadBgHistory" = "Renvoyer l'historique";
 "uploadBgHistoryStarted" = "Les glycémies enregistrées dans xDrip4iOS pour cette période sont envoyées à Nightscout. Les valeurs manquantes sont ajoutées et les valeurs existantes sont remplacées par celles affichées dans xDrip4iOS.";
-"uploadBgHistoryPeriod" = "Dernières %@";
+"uploadBgHistoryPeriod" = "Période : %@";
 "settingsviews_speakBgReadings" = "Lire la glycémie";
 "settingsviews_speakBgReadingslanguage" = "Langue";
 "settingsviews_speakreadingslanguageselection" = "Sélectionner la langue";

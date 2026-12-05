@@ -219,6 +219,9 @@
 
 /// nightscout settings, when clicking the cell, test the url and api key
 "testUrlAndAPIKey" = "Перевірити з’єднання";
+"uploadBgHistory" = "Повторно завантажити історію";
+"uploadBgHistoryStarted" = "Показники, збережені в xDrip4iOS за цей період, завантажуються в Nightscout. Відсутні показники додаються, а наявні перезаписуються значеннями з xDrip4iOS.";
+"uploadBgHistoryPeriod" = "За %@";
 
 /// in Settings, to enable debug level in trace file
 "debugLevel" = "Використовувати рівень налагодження";

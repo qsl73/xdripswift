@@ -189,6 +189,9 @@
 
 /// nightscout settings, when clicking the cell, test the url and api key
 "testUrlAndAPIKey" = "Test połączenia";
+"uploadBgHistory" = "Wyślij historię ponownie";
+"uploadBgHistoryStarted" = "Odczyty zapisane w xDrip4iOS z tego okresu są wysyłane do Nightscout. Brakujące odczyty zostaną dodane, a istniejące nadpisane wartościami wyświetlanymi w xDrip4iOS.";
+"uploadBgHistoryPeriod" = "Okres: %@";
 
 /// If user is not allowed to give any app access to the Calendar, due to restrictions. And then tries to activate creation of events in calendar, this message will be shown
 

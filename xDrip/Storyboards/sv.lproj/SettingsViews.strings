@@ -77,6 +77,9 @@
 "timeScheduleViewTitle" = "På/Av tidschema för ";
 "uploadSensorStartTime" = "Ladda upp sensorstarttid";
 "testUrlAndAPIKey" = "Testa anslutning";
+"uploadBgHistory" = "Ladda upp historik igen";
+"uploadBgHistoryStarted" = "Värdena som sparats i xDrip4iOS för den här perioden laddas upp till Nightscout. Saknade värden läggs till och befintliga värden skrivs över med värdena som visas i xDrip4iOS.";
+"uploadBgHistoryPeriod" = "Senaste %@";
 "settingsviews_speakBgReadings" = "Läs upp glukos";
 "settingsviews_speakBgReadingslanguage" = "Språk";
 "settingsviews_speakreadingslanguageselection" = "Välj språk";

@@ -73,6 +73,9 @@
 "timeScheduleViewTitle" = "Aan/Uit Tijdschema Voor ";
 "uploadSensorStartTime" = "Upload Sensor Start Tijd";
 "testUrlAndAPIKey" = "Test verbinding";
+"uploadBgHistory" = "Geschiedenis opnieuw uploaden";
+"uploadBgHistoryStarted" = "De metingen die in xDrip4iOS zijn opgeslagen voor deze periode worden naar Nightscout geüpload. Ontbrekende metingen worden toegevoegd en bestaande metingen worden overschreven met de waarden die in xDrip4iOS worden getoond.";
+"uploadBgHistoryPeriod" = "Afgelopen %@";
 "settingsviews_speakBgReadings" = "Spreek glucose";
 "settingsviews_speakBgReadingslanguage" = "Taal";
 "settingsviews_speakreadingslanguageselection" = "Selecteer Taal";

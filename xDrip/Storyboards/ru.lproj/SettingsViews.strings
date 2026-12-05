@@ -79,6 +79,9 @@
 "timeScheduleViewTitle" = "Вкл/выкл расписание для ";
 "uploadSensorStartTime" = "Время начала загрузки сенсора";
 "testUrlAndAPIKey" = "Проверить соединение";
+"uploadBgHistory" = "Повторно загрузить историю";
+"uploadBgHistoryStarted" = "Показания, сохранённые в xDrip4iOS за этот период, загружаются в Nightscout. Отсутствующие показания добавляются, а существующие перезаписываются значениями из xDrip4iOS.";
+"uploadBgHistoryPeriod" = "За %@";
 "settingsviews_speakBgReadings" = "Проговаривать глюкозу";
 "settingsviews_speakBgReadingslanguage" = "Язык";
 "settingsviews_speakreadingslanguageselection" = "Выберите язык";

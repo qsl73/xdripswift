@@ -61,6 +61,9 @@
 "timeScheduleViewTitle" = "Päällä/pois aikataulu ";
 "uploadSensorStartTime" = "Lähetä sensorin aloitusaika";
 "testUrlAndAPIKey" = "Testaa yhteys";
+"uploadBgHistory" = "Lähetä historia uudelleen";
+"uploadBgHistoryStarted" = "xDrip4iOS:ään tallennetut lukemat tältä jaksolta lähetetään Nightscoutiin. Puuttuvat lukemat lisätään ja olemassa olevat korvataan xDrip4iOS:ssä näkyvillä arvoilla.";
+"uploadBgHistoryPeriod" = "Jakso: %@";
 "settingsviews_speakBgReadings" = "Puhu glukoosi";
 "settingsviews_speakBgReadingslanguage" = "Kieli";
 "settingsviews_speakreadingslanguageselection" = "Valitse kieli";

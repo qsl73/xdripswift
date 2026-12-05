@@ -79,6 +79,9 @@
 "timeScheduleViewTitle" = "Χρονοδιάγραμμα On/Off για ";
 "uploadSensorStartTime" = "Μεταφόρτωση ώρα έναρξης αισθητήρα;";
 "testUrlAndAPIKey" = "Δοκιμή σύνδεσης";
+"uploadBgHistory" = "Νέα μεταφόρτωση ιστορικού";
+"uploadBgHistoryStarted" = "Οι μετρήσεις που είναι αποθηκευμένες στο xDrip4iOS για αυτήν την περίοδο μεταφορτώνονται στο Nightscout. Οι μετρήσεις που λείπουν προστίθενται και οι υπάρχουσες αντικαθίστανται με τις τιμές που εμφανίζονται στο xDrip4iOS.";
+"uploadBgHistoryPeriod" = "Περίοδος: %@";
 "settingsviews_speakBgReadings" = "Εκφώνηση γλυκόζης";
 "settingsviews_speakBgReadingslanguage" = "Γλώσσα";
 "settingsviews_speakreadingslanguageselection" = "Επιλέξτε γλώσσα";

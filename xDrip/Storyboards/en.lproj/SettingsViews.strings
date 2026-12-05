@@ -136,6 +136,9 @@
 "timeScheduleViewTitle" = "On/Off Time Schedule";
 "uploadSensorStartTime" = "Upload Sensor Start Time";
 "testUrlAndAPIKey" = "Test Connection";
+"uploadBgHistory" = "Upload History Again";
+"uploadBgHistoryStarted" = "The readings stored in xDrip4iOS for this period are being uploaded to Nightscout. Missing readings are added and existing readings are overwritten with the values shown in xDrip4iOS.";
+"uploadBgHistoryPeriod" = "Last %@";
 "settingsviews_speakBgReadings" = "Speak Glucose";
 "settingsviews_speakBgReadingslanguage" = "Language";
 "settingsviews_speakreadingslanguageselection" = "Select Language";

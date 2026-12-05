@@ -67,6 +67,9 @@
 "timeScheduleViewTitle" = "جدولة وقت تفعيل/إغلاق لـ";
 "uploadSensorStartTime" = "تحميل بداية وقت الحساس؟";
 "testUrlAndAPIKey" = "اختبار الاتصال";
+"uploadBgHistory" = "إعادة رفع السجل";
+"uploadBgHistoryStarted" = "يتم رفع القراءات المخزنة في xDrip4iOS لهذه الفترة إلى Nightscout. تتم إضافة القراءات المفقودة واستبدال القراءات الموجودة بالقيم المعروضة في xDrip4iOS.";
+"uploadBgHistoryPeriod" = "آخر %@";
 "settingsviews_speakBgReadings" = "نطق الغلوكوز";
 "settingsviews_speakBgReadingslanguage" = "اللغة";
 "settingsviews_speakreadingslanguageselection" = "اختر اللغة";
