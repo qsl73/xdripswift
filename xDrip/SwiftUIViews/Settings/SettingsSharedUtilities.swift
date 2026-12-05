@@ -1860,20 +1860,19 @@ struct SettingsTextEntryView: View {
 }
 
 struct SettingsSelectionListView: View {
-    @State private var selectedRow: Int
+    @State private var selectedRow: Int?
     @State private var didComplete = false
 
     let selectionList: SettingsSelectionListContent
     let close: () -> Void
-    private let initialSelectedRow: Int
+    private let initialSelectedRow: Int?
 
-    /// Starts the picker on the supplied selected row.
+    /// Starts the picker on the supplied selected row, or without a selected row when there is none.
     init(selectionList: SettingsSelectionListContent, close: @escaping () -> Void) {
         self.selectionList = selectionList
         self.close = close
-        let initialSelectedRow = selectionList.selectedRow ?? 0
-        self.initialSelectedRow = initialSelectedRow
-        _selectedRow = State(initialValue: initialSelectedRow)
+        self.initialSelectedRow = selectionList.selectedRow
+        _selectedRow = State(initialValue: selectionList.selectedRow)
     }
 
     var body: some View {
@@ -1900,12 +1899,13 @@ struct SettingsSelectionListView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(selectionList.actionTitle) {
+                    guard let selectedRow else { return }
                     didComplete = true
                     selectionList.action(selectedRow)
                     close()
                 }
                 .tint(ConstantsAppColors.toolbarAction)
-                .disabled(selectedRow == initialSelectedRow)
+                .disabled(selectedRow == nil || selectedRow == initialSelectedRow)
             }
         }
         .onDisappear {
