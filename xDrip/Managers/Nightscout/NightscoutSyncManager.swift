@@ -1565,9 +1565,6 @@ public class NightscoutSyncManager: NSObject, ObservableObject {
         return String(format: "6c6c75000000%012llx", timestampComponent)
     }
     
-    /// upload latest readings to nightscout
-    /// - parameters:
-    ///     - lastConnectionStatusChangeTimeStamp : if there's not been a disconnect in the last 5 minutes, then the latest reading will be uploaded only if the time difference with the latest but one reading is at least 5 minutes.
     /// Uploads all readings stored in the app since fromDate to Nightscout again.
     ///
     /// The direct upload only sends readings that are more recent than the latest uploaded reading.
@@ -1584,24 +1581,7 @@ public class NightscoutSyncManager: NSObject, ObservableObject {
             return
         }
         
-        // use the same reading frequency as the direct upload
-        let minimiumTimeBetweenTwoReadingsInMinutes = UserDefaults.standard.storeFrequentReadingsInNightscout ? ConstantsNightscout.minimiumTimeBetweenTwoReadingsInMinutesFrequentUploads : ConstantsNightscout.minimiumTimeBetweenTwoReadingsInMinutes
-        
-        // readings are ordered newest first
-        // skip readings imported from Nightscout and readings that the Watch uploads itself, as in the direct upload
-        let uploadCandidates = bgReadingsAccessor
-            .getLatestBgReadings(limit: nil, fromDate: fromDate, forSensor: nil, ignoreRawData: true, ignoreCalculatedValue: false)
-            .filter {
-                $0.calculatedValue > 0
-                && !NightscoutImportService.isImportedBgReadingID($0.id)
-                && DirectWatchUploadRouting.shouldUploadFromPhone(service: .nightscout,
-                    watchNightscoutOwned: $0.watchNightscoutOwned,
-                    watchDexcomShareOwned: $0.watchDexcomShareOwned)
-            }
-        
-        let bgReadingsToUpload = uploadCandidates
-            .filter(minimumTimeBetweenTwoReadingsInMinutes: minimiumTimeBetweenTwoReadingsInMinutes, lastConnectionStatusChangeTimeStamp: nil, timeStampLastProcessedBgReading: nil)
-            .reversed()
+        let bgReadingsToUpload = bgReadingsForHistoryUpload(fromDate: fromDate)
         
         // build plain payload snapshots, managed objects must not be used in the queued async work
         let dateFormatter = Date.ISODateFormatter()
@@ -1622,6 +1602,31 @@ public class NightscoutSyncManager: NSObject, ObservableObject {
         enqueueBgReadingReplacements(payloads)
     }
     
+    /// readings stored in the app since fromDate that are uploaded by uploadBgReadingHistoryToNightscout, oldest first
+    ///
+    /// skips readings imported from Nightscout and readings that the Watch uploads itself, and uses the same reading frequency as the direct upload
+    func bgReadingsForHistoryUpload(fromDate: Date) -> [BgReading] {
+        let minimiumTimeBetweenTwoReadingsInMinutes = UserDefaults.standard.storeFrequentReadingsInNightscout ? ConstantsNightscout.minimiumTimeBetweenTwoReadingsInMinutesFrequentUploads : ConstantsNightscout.minimiumTimeBetweenTwoReadingsInMinutes
+        
+        // readings are ordered newest first
+        let uploadCandidates = bgReadingsAccessor
+            .getLatestBgReadings(limit: nil, fromDate: fromDate, forSensor: nil, ignoreRawData: true, ignoreCalculatedValue: false)
+            .filter {
+                $0.calculatedValue > 0
+                && !NightscoutImportService.isImportedBgReadingID($0.id)
+                && DirectWatchUploadRouting.shouldUploadFromPhone(service: .nightscout,
+                    watchNightscoutOwned: $0.watchNightscoutOwned,
+                    watchDexcomShareOwned: $0.watchDexcomShareOwned)
+            }
+        
+        return uploadCandidates
+            .filter(minimumTimeBetweenTwoReadingsInMinutes: minimiumTimeBetweenTwoReadingsInMinutes, lastConnectionStatusChangeTimeStamp: nil, timeStampLastProcessedBgReading: nil)
+            .reversed()
+    }
+    
+    /// upload latest readings to nightscout
+    /// - parameters:
+    ///     - lastConnectionStatusChangeTimeStamp : if there's not been a disconnect in the last 5 minutes, then the latest reading will be uploaded only if the time difference with the latest but one reading is at least 5 minutes.
     private func uploadBgReadingsToNightscout(lastConnectionStatusChangeTimeStamp: Date?) {
         // The queued direct upload handoff can call into this function after the
         // original public guard already ran. Check again here so turning off the
